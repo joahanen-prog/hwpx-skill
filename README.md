@@ -15,11 +15,12 @@
 
 ---
 
-`hwpx-skill`은 `python-hwpx` 기반의 에이전트 스킬이다. `.hwpx` 문서를 열고, 텍스트를 추출하고, 표를 포함한 양식을 채우고, 플레이스홀더를 치환하는 작업을 에이전트가 바로 수행할 수 있게 설계했다.
+`hwpx-skill`은 두 가지 도구를 조합한 에이전트 스킬이다.
 
-이 레포의 차별점은 단순한 커뮤니티 래퍼가 아니라는 점이다. `python-hwpx` 라이브러리 저자가 직접 관리하는 공식 스킬이므로, 라이브러리 실제 API와 예제가 함께 유지된다.
+- **kordoc** (Node.js, [chrisryugj/kordoc](https://github.com/chrisryugj/kordoc)): `.hwp`(레거시 바이너리)·`.hwpx`·`.hwpml`·`.pdf`·`.docx`·`.xlsx` 읽기·파싱·비교·폼 추출·MCP 서버 통합
+- **python-hwpx** (Python): `.hwpx`(OWPML) 새 문서 생성·편집·플레이스홀더 치환·저장
 
-> 대상 포맷은 Open XML 기반 `.hwpx`다. 레거시 바이너리 `.hwp` 직접 편집은 범위 밖이다.
+레거시 `.hwp` 바이너리를 포함한 모든 한글 문서 포맷을 다룬다.
 
 ## 포함 내용
 

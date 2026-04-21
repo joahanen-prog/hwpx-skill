@@ -3,7 +3,7 @@
 `hwpx-skill`에서 반복적으로 참조하는 `python-hwpx` API만 추렸다. 스킬 본문은 워크플로 중심이고, 이 문서는 시그니처와 사용 포인트를 빠르게 확인하는 용도다.
 
 | python-hwpx 버전 | 상태 | 비고 |
-|---|---|---|
+| --- | --- | --- |
 | 2.5+ | ✅ 검증 완료 | 이 스킬의 기준 버전 |
 | 2.0–2.4 | ⚠️ 대부분 호환 | 일부 API 시그니처 차이 가능 |
 | 1.x | ❌ 비호환 | HwpxDocument API 미지원 |
@@ -14,11 +14,72 @@
 ## 목차
 
 - 설치와 기본 import
+- `HwpxReport` ← 보고서·분석문서 생성 시 우선 사용
 - `HwpxDocument`
 - `TextExtractor`
 - `ObjectFinder`
 - `HwpxPackage`
 - 예외와 주의사항
+
+## HwpxReport
+
+`scripts/hwpx_report.py`에 번들되어 있다. AI가 보고서·분석 문서를 생성할 때 XML을 직접 다루지 않아도 되는 안전한 빌더다.
+
+```python
+import sys
+sys.path.insert(0, "hwpx-skill/scripts")   # 스킬 경로에 맞게 조정
+from hwpx_report import HwpxReport
+```
+
+### 생성자
+
+```python
+HwpxReport(title="", subtitle="", meta="")
+```
+
+- `title` — 문서 제목. 비워두면 제목 문단 생략.
+- `subtitle` — 부제목 (선택).
+- `meta` — 출처·날짜 등 한 줄 메타 (선택).
+
+### 문단 메서드 (모두 `self` 반환 → 체인 가능)
+
+| 메서드 | 설명 |
+| --- | --- |
+| `heading1(text)` | `■ text` — 최상위 섹션 제목 |
+| `heading2(text)` | `▶ text` — 하위 소제목 |
+| `body(text)` | 본문 문단 |
+| `bullet(items)` | `· item` 글머리 목록 |
+| `numbered(items)` | `1. item` 번호 목록 |
+| `blank(count=1)` | 빈 줄 삽입 |
+| `divider()` | `─` × 40 구분선 |
+
+### 표 메서드
+
+```python
+# 헤더 + 행 표
+report.table(
+    headers=["열1", "열2", "열3"],
+    rows=[["A", "B", "C"], ["D", "E", "F"]],
+    caption="표 제목 (선택)",
+)
+
+# 딕셔너리 → 2열 표 (항목 | 내용)
+report.key_value_table(
+    data={"키1": "값1", "키2": "값2"},
+    caption="선택",
+)
+```
+
+주의: `rows`의 각 행 길이가 `headers`보다 짧으면 빈 문자열로 자동 채운다.
+
+### 저장 메서드
+
+```python
+path = report.save("결과.hwpx")   # Path 반환, 디렉터리 자동 생성
+data = report.to_bytes()          # 파일 없이 bytes 반환 (테스트·API용)
+```
+
+---
 
 ## 설치와 기본 import
 
