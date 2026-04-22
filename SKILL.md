@@ -12,6 +12,7 @@ description: "한글 문서(.hwp/.hwpx/OWPML) 편집·추출·자동화 스킬. 
 | **kordoc** (Node.js) | `.hwp` `.hwpx` `.hwpml` `.pdf` `.docx` `.xlsx` | 읽기·파싱·추출·비교·폼 추출·MCP 서버 |
 | **python-hwpx** (Python) | `.hwpx` | 새 문서 생성·편집·플레이스홀더 치환·저장 |
 | **HwpxReport** (Python) | `.hwpx` | 보고서·분석문서 구조화 생성 (XML 불필요) |
+| **HwpCom** (Python + COM) | `.hwp` `.hwpx` `.pdf` `.docx` | 한컴오피스 설치 환경에서 가장 빠르고 오류 없는 생성·편집·포맷 변환 |
 
 - kordoc 레포: `https://github.com/chrisryugj/kordoc`
 - python-hwpx 버전: `python-hwpx 2.8+`
@@ -53,9 +54,58 @@ kordoc-mcp                 # stdio MCP 서버 실행
 pip install -U python-hwpx lxml
 ```
 
+### HwpCom (한컴오피스 COM 자동화, Windows)
+
+한컴오피스가 설치된 Windows 환경에서 가장 빠르고 오류 없는 경로.
+한글 엔진이 직접 저장하므로 OWPML 스키마 오류가 구조적으로 발생하지 않는다.
+
+```bash
+pip install pywin32
+```
+
+첫 실행 시 보안 경고를 막기 위해 `FilePathCheckerModule`이 자동 등록된다. 등록이
+실패하면 `SetMessageBoxMode` 폴백이 적용된다.
+
 ---
 
 ## 빠른 의사결정
+
+### 한컴오피스가 설치된 Windows에서 hwpx를 빠르게·오류 없이 만든다
+
+→ **HwpCom (COM 자동화)** 를 최우선 사용한다. 한글이 직접 저장하므로 OWPML 스키마
+오류가 구조적으로 불가능하고, python-hwpx보다 복잡한 레이아웃(헤더/푸터·스타일·
+이미지·표 복합 구조)에서 훨씬 안정적이다.
+
+```python
+import sys
+sys.path.insert(0, r"C:\Users\User\.claude\skills\hwpx-skill\scripts")
+from hwp_com import HwpCom, create_hwpx
+
+# 1) 한 줄 생성
+create_hwpx("안녕하세요\n두 번째 문단", r"C:\out\hello.hwpx")
+
+# 2) 편집·저장
+with HwpCom(visible=False) as hwp:
+    hwp.new()
+    hwp.insert_text("제목\n\n본문입니다.")
+    hwp.save_as(r"C:\out\doc.hwpx", fmt="HWPX")
+
+# 3) docx → hwpx 변환 (템플릿을 Word로 만들고 한번에 변환)
+with HwpCom() as hwp:
+    hwp.convert(r"C:\in\draft.docx", r"C:\out\final.hwpx", dst_fmt="HWPX")
+
+# 4) 템플릿 플레이스홀더 치환 (표 셀 포함 전역 치환)
+with HwpCom() as hwp:
+    hwp.open(r"C:\tpl\template.hwpx")
+    hwp.replace_all("{이름}", "홍길동")
+    hwp.replace_all("{날짜}", "2026-04-22")
+    hwp.save_as(r"C:\out\filled.hwpx", fmt="HWPX")
+```
+
+- 스크립트: [`scripts/hwp_com.py`](scripts/hwp_com.py)
+- 요구사항: Windows + 한컴오피스 설치 + `pip install pywin32`
+- 헤드리스로 돌리려면 `HwpCom(visible=False)` (기본값).
+- 보안 모듈 등록이 실패해도 자동으로 `SetMessageBoxMode` 폴백이 적용된다.
 
 ### 파일을 읽거나 파싱한다
 
@@ -290,6 +340,7 @@ DRM/암호화된 `.hwp`는 kordoc이 거부하므로 한컴오피스에서 직�
 ## 번들 리소스 (python-hwpx)
 
 - [`references/api.md`](references/api.md) — `HwpxDocument`, `HwpxReport`, `TextExtractor`, `ObjectFinder`, `HwpxPackage` API 레퍼런스
+- [`scripts/hwp_com.py`](scripts/hwp_com.py) — **HwpCom** (한컴오피스 COM 자동화: 생성·편집·포맷 변환, Windows 전용)
 - [`scripts/hwpx_report.py`](scripts/hwpx_report.py) — **HwpxReport 빌더** (보고서·분석문서 구조화 생성)
 - [`scripts/text_extract.py`](scripts/text_extract.py) — 원커맨드 텍스트 추출 CLI
 - [`scripts/zip_replace_all.py`](scripts/zip_replace_all.py) — 표 포함 전역 치환 CLI
